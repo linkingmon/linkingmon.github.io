@@ -1,7 +1,7 @@
 {
     "topics": [
       {
-        "content": "I hold a master’s degree in Electrical Engineering, where I explored a broad range of topics including EDA, IC design, digital communication, and AI. During my graduate studies, I focused on digital IC design, developing and researching multiple hardware architectures with hands-on RTL and system-level implementation. \n\n In 2023, I began my professional career at Synopsys, working on the optimization engine for the Fusion Compiler, and targetting advanced node PPA. After that, I join Siemens in 2025, working on detail routing engines with a focus on multi-threaded non-determinism issues. \n\n In 2026, I join Google GPU System Software team.",
+        "content": "I’m a software engineer interested in the boundary between hardware and software.\n\nMy experience has moved across different abstraction layers of computing — from digital IC architecture and EDA optimization to routing algorithms, software systems, Linux, and GPU/server platforms.\n\nI enjoy understanding how systems work end to end: how hardware architecture influences software, how algorithms interact with system constraints, and how software ultimately maps onto real machines.\n\nThat curiosity has gradually shaped my interests around three areas: Silicon, Systems, and Algorithms.",
         "fields": ["Bio"],
         "links": [
           { "label": "Email", "url": "mailto:linkingmon1997@gmail.com" },

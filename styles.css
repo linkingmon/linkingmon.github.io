@@ -177,6 +177,19 @@ a {
   background: rgba(126, 214, 255, 0.16);
 }
 
+.explore-group-label {
+  padding: 0.55rem 0.64rem 0.2rem;
+  color: var(--text-1);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.explore-group-label:not(:first-child) {
+  margin-top: 0.2rem;
+}
+
 .home-main,
 .domain-main {
   position: relative;

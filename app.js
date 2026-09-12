@@ -17,10 +17,10 @@ const DOMAIN_CONFIG = [
     keywords: ["architecture", "implementation", "verification", "chip project", "synthesis", "APR"]
   },
   {
-    slug: "software-programming",
-    label: "Programming",
-    href: "./domains/software-programming/",
-    subtitle: "Systems / Algorithms / Tools",
+    slug: "systems",
+    label: "Systems",
+    href: "./domains/systems/",
+    subtitle: "Programming / Algorithms / Tooling",
     intro: "Algorithm-heavy software engineering across C++, Python, systems tooling, and practical automation.",
     keywords: ["C++", "Python", "systems", "tools", "algorithms", "backend"]
   },
@@ -52,10 +52,10 @@ const DOMAIN_CONFIG = [
 ];
 
 const EXPLORE_LINKS = [
-  { label: "Blog", href: "/blog/", external: false },
-  { label: "Recipe", href: "/Recipe/site/", external: false },
-  { label: "GitHub", href: "https://github.com/linkingmon", external: true },
-  { label: "LinkedIn", href: "https://linkedin.com/in/linkingmon", external: true }
+  { group: "Work", label: "GitHub", href: "https://github.com/linkingmon", external: true },
+  { group: "Work", label: "LinkedIn", href: "https://linkedin.com/in/linkingmon", external: true },
+  { group: "Writing", label: "Blog", href: "/blog/", external: false },
+  { group: "Side Quests", label: "Recipe", href: "/Recipe/site/", external: false }
 ];
 
 function injectHeader() {
@@ -74,7 +74,17 @@ function injectHeader() {
   `;
 
   const menu = host.querySelector("#explore-menu");
+  let currentGroup = "";
   EXPLORE_LINKS.forEach((item) => {
+    if (item.group !== currentGroup) {
+      const group = document.createElement("li");
+      group.className = "explore-group-label";
+      group.textContent = item.group;
+      group.setAttribute("role", "presentation");
+      menu.appendChild(group);
+      currentGroup = item.group;
+    }
+
     const li = document.createElement("li");
     li.role = "none";
 
@@ -148,7 +158,7 @@ function normalizeCategory(field) {
   const map = {
     "EDA": ["eda"],
     "IC Design": ["ic-design"],
-    "Programming": ["software-programming"],
+    "Systems": ["systems"],
     "AI": ["ai"],
     "Digital Comm.": ["digital-comm"],
     "Bio": ["explorations"],
