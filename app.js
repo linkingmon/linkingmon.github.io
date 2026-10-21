@@ -55,7 +55,7 @@ const EXPLORE_LINKS = [
   { group: "Work", label: "GitHub", href: "https://github.com/linkingmon", external: true },
   { group: "Work", label: "LinkedIn", href: "https://linkedin.com/in/linkingmon", external: true },
   { group: "Writing", label: "Blog", href: "/blog/", external: false },
-  { group: "Side Quests", label: "Recipe", href: "/Recipe/site/", external: false }
+  { group: "Side Quests", label: "Recipe", href: "Recipe/", external: false, siteRelative: true }
 ];
 
 function injectHeader() {
@@ -89,7 +89,7 @@ function injectHeader() {
     li.role = "none";
 
     const a = document.createElement("a");
-    a.href = item.href;
+    a.href = item.siteRelative ? `${rootPath}/${item.href}` : item.href;
     a.textContent = item.label;
     a.role = "menuitem";
     if (item.external) {
