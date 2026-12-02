@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yu-Cheng Lin | Domain Portfolio</title>
-  <meta name="description" content="Portfolio of Yu-Cheng Lin across EDA, IC design, systems, AI, digital communication, and exploratory projects." />
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}" />
+  <link rel="canonical" href="{{canonical}}" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="page-home">
@@ -18,7 +19,7 @@
     <span class="bubble bubble-7"></span>
     <span class="bubble bubble-8"></span>
   </div>
-  <header class="site-header" data-header-root="."></header>
+  <header class="site-header" data-header-root=".">{{header}}</header>
 
   <main class="home-main page-enter">
     <section class="hero" aria-labelledby="hero-title">
@@ -27,7 +28,7 @@
     </section>
 
     <section class="domains-shell" aria-label="Primary domains">
-      <div class="domains-grid" id="domains-grid"></div>
+      <div class="domains-grid" id="domains-grid">{{content}}</div>
     </section>
   </main>
 

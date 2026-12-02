@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About | Yu-Cheng Lin</title>
-  <meta name="description" content="About Yu-Cheng Lin: background, work experience, education, awards, and publications." />
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}" />
+  <link rel="canonical" href="{{canonical}}" />
   <link rel="stylesheet" href="../styles.css" />
 </head>
 <body>
-  <header class="site-header" data-header-root=".."></header>
+  <header class="site-header" data-header-root="..">{{header}}</header>
 
-  <main class="domain-main page-enter" id="about-root"></main>
+  <main class="domain-main page-enter" id="about-root">{{content}}</main>
 
   <script src="../app.js"></script>
 </body>

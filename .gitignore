@@ -1,3 +1,4 @@
 .codex
 blog/
 __pycache__/
+dist/

@@ -164,6 +164,12 @@ a {
   display: block;
 }
 
+/* Keep the static navigation usable without JavaScript. */
+html:not(.has-js) .explore-wrap:hover .explore-menu,
+html:not(.has-js) .explore-wrap:focus-within .explore-menu {
+  display: block;
+}
+
 .explore-menu a {
   display: block;
   text-decoration: none;
@@ -584,6 +590,21 @@ a:focus-visible {
 }
 
 @media (max-width: 560px) {
+  html:not(.has-js) .domains-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    height: auto;
+    overflow: visible;
+    justify-items: center;
+    padding: 1rem 0;
+  }
+
+  html:not(.has-js) .domain-node {
+    position: static;
+    animation: none;
+  }
+
   .header-inner {
     padding: 0.8rem 0.9rem;
   }

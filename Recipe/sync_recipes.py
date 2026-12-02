@@ -8,6 +8,7 @@ import hashlib
 import html
 import json
 import re
+import shutil
 import sys
 from datetime import datetime
 from html.parser import HTMLParser
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parent
 URL_FILE = ROOT / "recipe_urls.txt"
 CACHE_FILE = ROOT / "assets" / "recipes.json"
 USER_AGENT = "Mozilla/5.0 (compatible; LinkingmonRecipeArchive/1.0)"
+SITE_URL = "https://linkingmon.github.io"
 
 
 class JsonLdParser(HTMLParser):
@@ -188,11 +190,11 @@ def sync_media(url: str, rid: str, allow_network: bool = True) -> str:
     if not url:
         return ""
     folder = ROOT / "assets" / rid
-    folder.mkdir(parents=True, exist_ok=True)
     target = folder / media_filename(url)
     if (not target.exists() or not target.stat().st_size) and not allow_network:
         return ""
     if not target.exists() or not target.stat().st_size:
+        folder.mkdir(parents=True, exist_ok=True)
         request = Request(url, headers={"User-Agent": USER_AGENT})
         with urlopen(request, timeout=30) as response, target.open("wb") as output:
             while chunk := response.read(32768):
@@ -226,7 +228,7 @@ def format_duration(value: object) -> str:
     return " ".join(part for part in [f"{hours} 小時" if hours else "", f"{minutes} 分鐘" if minutes else ""] if part)
 
 
-def render_recipe(recipe: dict, step_blocks: list[dict]) -> None:
+def render_recipe(recipe: dict, step_blocks: list[dict], output_root: Path) -> None:
     rid = recipe_id(recipe)
     title = safe(recipe.get("title") or "未命名食譜")
     description = safe(recipe.get("description"))
@@ -260,6 +262,7 @@ def render_recipe(recipe: dict, step_blocks: list[dict]) -> None:
   <meta name="theme-color" content="#070d12"/>
   <meta name="description" content="{description or title}"/>
   <title>{title} | Bear 的料理筆記</title>
+  <link rel="canonical" href="{SITE_URL}/Recipe/recipes/{rid}.html"/>
   <link rel="stylesheet" href="../../styles.css"/>
   <link rel="stylesheet" href="../style.css"/>
 </head>
@@ -292,14 +295,14 @@ def render_recipe(recipe: dict, step_blocks: list[dict]) -> None:
 </body>
 </html>
 """
-    (ROOT / "recipes" / f"{rid}.html").write_text(page, encoding="utf-8")
+    (output_root / "recipes" / f"{rid}.html").write_text(page, encoding="utf-8")
 
 
-def build_site(recipes: list[dict], allow_network: bool = True) -> None:
+def build_site(recipes: list[dict], output_root: Path, allow_network: bool = True) -> None:
     cards: list[dict] = []
-    (ROOT / "recipes").mkdir(exist_ok=True)
+    (output_root / "recipes").mkdir(parents=True, exist_ok=True)
     expected_pages = {f"{recipe_id(recipe)}.html" for recipe in recipes}
-    for old_page in (ROOT / "recipes").glob("*.html"):
+    for old_page in (output_root / "recipes").glob("*.html"):
         if old_page.name not in expected_pages:
             old_page.unlink()
     for recipe in recipes:
@@ -309,7 +312,7 @@ def build_site(recipes: list[dict], allow_network: bool = True) -> None:
         for step in recipe.get("steps") or []:
             images = [sync_media(str(url), rid, allow_network) for url in step.get("images") or []]
             step_blocks.append({"text": step.get("text", ""), "images": [path for path in images if path]})
-        render_recipe(recipe, step_blocks)
+        render_recipe(recipe, step_blocks, output_root)
         cards.append({
             "id": rid,
             "title": recipe.get("title") or "未命名食譜",
@@ -332,6 +335,7 @@ def build_site(recipes: list[dict], allow_network: bool = True) -> None:
   <meta name="theme-color" content="#070d12"/>
   <meta name="description" content="Bear 的私人料理筆記，收藏日常食譜、食材與烹調步驟。"/>
   <title>Bear 的料理筆記 | Yu-Cheng Lin</title>
+  <link rel="canonical" href="{SITE_URL}/Recipe/"/>
   <link rel="stylesheet" href="../styles.css"/>
   <link rel="stylesheet" href="style.css"/>
 </head>
@@ -371,13 +375,17 @@ search.addEventListener('input', () => {{
 </body>
 </html>
 """
-    (ROOT / "index.html").write_text(page, encoding="utf-8")
+    (output_root / "index.html").write_text(page, encoding="utf-8")
+    if output_root != ROOT:
+        shutil.copy2(ROOT / "style.css", output_root / "style.css")
+        shutil.copytree(ROOT / "assets", output_root / "assets", dirs_exist_ok=True)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync recipe URLs and rebuild the static Recipe site.")
     parser.add_argument("--refresh", action="store_true", help="Refetch every URL instead of only new recipes.")
     parser.add_argument("--build-only", action="store_true", help="Rebuild from the cache without network access.")
+    parser.add_argument("--out-dir", type=Path, default=ROOT.parent / "dist" / "Recipe", help="Generated Recipe output directory (default: dist/Recipe).")
     args = parser.parse_args()
     urls = read_urls()
     cached = json.loads(CACHE_FILE.read_text(encoding="utf-8")) if CACHE_FILE.exists() else []
@@ -396,10 +404,12 @@ def main() -> int:
             print(f"Cached   {url}")
             recipe = by_id[rid]
         selected.append(recipe)
-    CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    CACHE_FILE.write_text(json.dumps(selected, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    build_site(selected, allow_network=not args.build_only)
-    print(f"Built {len(selected)} recipes in {ROOT}")
+    if not args.build_only:
+        CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        CACHE_FILE.write_text(json.dumps(selected, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    output_root = args.out_dir.resolve()
+    build_site(selected, output_root, allow_network=not args.build_only)
+    print(f"Built {len(selected)} recipes in {output_root}")
     return 0
 
 
