@@ -29,6 +29,9 @@ a CSS fallback keeps the domain links accessible when JavaScript is disabled.
 
 Only deploy or serve `dist/`; the source HTML contains template placeholders.
 Each build replaces the previous `dist/` so removed pages cannot linger.
+Keep `google0be37b86210362ea.html` unchanged in the repository root. Every build
+copies this Google Search Console verification file byte-for-byte to `dist/`,
+keeping `/google0be37b86210362ea.html` available after each deployment.
 The verifier defaults to `dist/` and checks JSON content in the static HTML,
 unique SEO metadata, canonical URLs, internal links, and sitemap coverage.
 

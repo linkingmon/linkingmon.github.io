@@ -15,7 +15,7 @@ const byCategory = projectsByCategory(readJSON("expert.json"));
 // Rebuild only the generated directory, leaving source templates and data untouched.
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
-for (const path of ["app.js", "styles.css", "images", "expert.json", "personal.json"]) {
+for (const path of ["app.js", "styles.css", "images", "expert.json", "personal.json", "google0be37b86210362ea.html"]) {
   cpSync(join(root, path), join(output, path), { recursive: true });
 }
 // Reuse the Recipe generator offline; its HTML and copied assets go directly to dist.
